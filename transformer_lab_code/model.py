@@ -73,7 +73,8 @@ class TransformerBlock(nn.Module):
         y = x + Attention(RMSNorm₁(x))
         z = y + FFN(RMSNorm₂(y))
         """
-        raise NotImplementedError("TODO T10: TransformerBlock.forward")
+        y = x + self.attn(self.ln1(x), token_positions)
+        return y + self.ffn(self.ln2(y))
 
 
 class TransformerLM(nn.Module):
@@ -109,7 +110,10 @@ class TransformerLM(nn.Module):
         """
         if token_ids.shape[-1] > self.context_length or token_ids.shape[-1] == 0:
             raise ValueError("输入长度必须在 [1, context_length] 内")
-        raise NotImplementedError("TODO T11: TransformerLM.forward")
+        hidden = self.token_embeddings(token_ids)
+        for layer in self.layers:
+            hidden = layer(hidden)
+        return self.lm_head(self.ln_final(hidden))
 
     def config_dict(self):
         return asdict(self.config)
