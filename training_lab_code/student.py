@@ -22,7 +22,21 @@ def train_step(model, optimizer, batches, max_norm=1.0, precision="fp32"):
     检查 loss 是否有限，非有限时抛 FloatingPointError，不做参数更新。
     可用 torch.isfinite。不要在 microbatch 之间清零或更新参数。
     """
-    raise NotImplementedError("TODO S2: train_step")
+    optimizer.zero_grad()
+    total_loss = 0.0
+    if not batches:
+        raise ValueError("batches 不能为空")
+    accumulation_steps = len(batches)
+    for x, y in batches:
+        loss = forward_loss(model, x, y, precision)
+        if not torch.isfinite(loss):
+            raise FloatingPointError("loss 非有限；停止更新以便排查")
+        loss = loss / accumulation_steps
+        loss.backward()
+        total_loss += loss.detach().item() * accumulation_steps
+    clip_gradients(model.parameters(), max_norm)
+    optimizer.step()
+    return total_loss / accumulation_steps
 
 
 def weighted_validation_loss(batch_mean_losses, token_counts):
@@ -31,4 +45,8 @@ def weighted_validation_loss(batch_mean_losses, token_counts):
     两个等长、非空 Python 列表，token_counts 都为正。
     不要直接平均 batch 的平均值，因为最后一个 batch 可能较小。
     """
-    raise NotImplementedError("TODO S3: weighted_validation_loss")
+    if not batch_mean_losses or not token_counts or len(batch_mean_losses) != len(token_counts):
+        raise ValueError("batch_mean_losses 和 token_counts 必须为等长非空列表，且 token_counts 全为正")
+    total_loss = sum(mean_loss * count for mean_loss, count in zip(batch_mean_losses, token_counts))
+    total_tokens = sum(token_counts)
+    return total_loss / total_tokens if total_tokens > 0 else 0.0

@@ -7,7 +7,9 @@ from transformer_lab_code.layers import softmax  # noqa: F401 -- G2 使用
 
 def last_logits(logits):
     """G1：[B,T,V] → [B,V]。生成时只使用最后一个位置的预测。"""
-    raise NotImplementedError("TODO G1: last_logits")
+    if logits.ndim != 3:
+        raise ValueError("logits 必须是 [B,T,V]")
+    return logits[:, -1, :]
 
 
 def temperature_probabilities(logits, temperature):
@@ -16,7 +18,9 @@ def temperature_probabilities(logits, temperature):
     输入为 logits，输出为最后一维上的概率；复用本阶段的 softmax。
     greedy 分支由框架单独处理，不能把 temperature=0 代入除法。
     """
-    raise NotImplementedError("TODO G2: temperature_probabilities")
+    if temperature <= 0:
+        raise ValueError("temperature 必须为正数")
+    return softmax(logits / temperature, dim=-1)
 
 
 def nucleus_keep(sorted_probs, top_p):
@@ -26,7 +30,13 @@ def nucleus_keep(sorted_probs, top_p):
     必须包含首次使累计概率达到/超过阈值的 token，至少保留一个。
     k = min{m ≥ 1 : Σ_{j=1}^m p_j ≥ top_p}；保留前 k 项。
     """
-    raise NotImplementedError("TODO G3: nucleus_keep")
+    if sorted_probs.ndim == 0 or not 0 < top_p <= 1:
+        raise ValueError("sorted_probs 必须至少二维，且 top_p 满足 0 < top_p <= 1")
+    cumulative = sorted_probs.cumsum(dim=-1)
+    tokens_before_threshold = (cumulative < top_p).sum(dim=-1)
+    keep_count = (tokens_before_threshold + 1).clamp(max=sorted_probs.shape[-1])
+    positions = torch.arange(sorted_probs.shape[-1], device=sorted_probs.device)
+    return positions < keep_count.unsqueeze(-1)
 
 
 def sample_next(logits, temperature=1.0, top_p=1.0, generator=None):

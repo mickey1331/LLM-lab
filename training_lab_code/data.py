@@ -24,8 +24,8 @@ def get_batch(data, batch_size, context_length, device="cpu", *, starts=None):
         if (starts.shape != (batch_size,) or starts.dtype.kind not in "iu"
                 or np.any(starts < 0) or np.any(starts >= len(data) - context_length)):
             raise ValueError("starts 必须包含 batch_size 个合法整数起点")
-    x = y = None
-    raise NotImplementedError("TODO S1: get_batch — 构造输入和 next-token 目标窗口")
+    x = np.stack([data[start : start + context_length] for start in starts])
+    y = np.stack([data[start + 1 : start + context_length + 1] for start in starts])
     return (
         torch.as_tensor(np.array(x, dtype=np.int64), device=device),
         torch.as_tensor(np.array(y, dtype=np.int64), device=device),
