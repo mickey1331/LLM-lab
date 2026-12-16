@@ -1,0 +1,18 @@
+{
+  "format": "cs336-course-data-v1",
+  "vocab_size": 32000,
+  "tokenizer_sha256": "1126650177786f9ed70584941679900c04f5185504f35fa88ef6cc8399a1e47e",
+  "eos_id": 256,
+  "train": {
+    "tokens": 1867630,
+    "sha256": "bf93d80f529764a5271105f2f28c6e11bfef9ba9aac3c58222a8243b90837893",
+    "source_sha256": "287805f8cd2504e6af7ef46ec743e8279ad5e073e82f82036b040ae444a6a1ce",
+    "dtype": "uint16"
+  },
+  "valid": {
+    "tokens": 478464,
+    "sha256": "722a819ddffa92e9d40a23bd270b8629a84e195029bd07e0fa65f27f8f0985a8",
+    "source_sha256": "38c1aa586b69b5e5ae19ba0c2dea5e99506ea4ad1702323efef4e351e1e1b69f",
+    "dtype": "uint16"
+  }
+}

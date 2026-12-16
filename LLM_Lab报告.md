@@ -122,4 +122,21 @@ NoPE 最终低 0.002532 nats/token，这组结果没有支持原假设。短窗�
 - **两种 TinyStories 来源上的短训。** 除公开前缀外，还在仓库 fixture 子集上完成 50 步、12,800 tokens 的试验。fixture 运行最终的验证损失为 5.9207，耗时 41.25 秒。两次运行使用的语料和 tokenizer 不同，两份损失各自描述对应运行。[fixture 运行摘要](var/m4_tinystories_fixture_short/run/summary.json)
 - **按时间和 token 两种横轴展示 M5。** 相同 token 预算的曲线用于观察统计效率，耗时曲线反映这台 CPU 上包含验证和保存的整体进度。原始运行记录与相同生成条件一起保存在 M5 清单中。[M5 清单](var/m5_submission/submission.json)
 
-`var/` 下保留了本报告引用的小型实验材料，包括配置、日志、曲线和生成样例。模型 checkpoint 和训练数据需从原实验目录或数据来源取得。原作业的全量 TinyStories、OpenWebText 和大规模 GPU 实验未执行。
+### OpenWebText 选做实验
+
+从 Stanford CS336 发布的 OpenWebText 子样本中分别取约 8 MiB 训练文本和 2 MiB 验证文本，各截到最后一个完整的 `<|endoftext|>`。训练、验证前缀分别包含 1,731 和 423 个结束标记。只用训练文本训练增量 BPE，得到 32,000 个词条，执行 31,743 次合并，最长词条为 32 字节。预分词约 0.41 秒，BPE 合并阶段约 6.94 秒。编码后训练集和验证集分别有 1,867,630 和 478,464 个 token。[语料来源及 SHA-256](var/owt_exploration/source.json) · [数据清单](var/owt_exploration/data/manifest.json)
+
+语言模型复用仓库的 Transformer 和训练循环。从头用 CPU、FP32、4 线程和种子 42 训练 300 步，模型 2 层、宽度 64、4 头、上下文长度 64，每次更新处理 256 个 token。固定评估前 2,048 个验证 token。
+
+| 步数 | 已训练 token | 验证损失 |
+|---:|---:|---:|
+| 0 | 0 | 10.3725 |
+| 100 | 25,600 | 7.9981 |
+| 200 | 51,200 | 7.8300 |
+| 300 | 76,800 | 7.7671 |
+
+最终困惑度为 2,361.51，训练入口记录耗时 20.59 秒，平均吞吐约 3,730 tokens/秒。用 `The history of science` 作为 prompt，temperature 1.0、top-p 0.9、种子 42，生成样例中出现了英语词和短语，仍缺少连贯句意。增量 BPE 与 tokenizer 回归测试共 19 项通过。两种语料的词表、验证文本和训练规模不同，因此这里仅比较同一次运行中损失的变化。[训练配置](var/owt_exploration/run/config.json) · [训练指标](var/owt_exploration/run/metrics.jsonl) · [生成样例](var/owt_exploration/sample.json)
+
+![OpenWebText 短训的损失曲线](var/owt_exploration/curve.svg)
+
+`var/` 下保留了本报告引用的小型实验材料，包括配置、日志、曲线和生成样例。模型 checkpoint 和训练数据需从原实验目录或数据来源取得。原作业的全量 TinyStories、全量 OpenWebText 和大规模 GPU 实验未执行。

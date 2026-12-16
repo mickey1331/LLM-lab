@@ -1,0 +1,19 @@
+{
+  "revision": "488afadefc224407de5645a3c8c53b64ed923537",
+  "splits": {
+    "train": {
+      "url": "https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/488afadefc224407de5645a3c8c53b64ed923537/owt_train.txt.gz",
+      "prefix_bytes": 8388608,
+      "bytes": 8388132,
+      "end_markers": 1731,
+      "sha256": "287805f8cd2504e6af7ef46ec743e8279ad5e073e82f82036b040ae444a6a1ce"
+    },
+    "valid": {
+      "url": "https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/488afadefc224407de5645a3c8c53b64ed923537/owt_valid.txt.gz",
+      "prefix_bytes": 2097152,
+      "bytes": 2092949,
+      "end_markers": 423,
+      "sha256": "38c1aa586b69b5e5ae19ba0c2dea5e99506ea4ad1702323efef4e351e1e1b69f"
+    }
+  }
+}
