@@ -17,22 +17,24 @@
 
 排查过的问题是 Windows 下 PyTorch 加载 `c10.dll` 时出现 `WinError 1114`。PyTorch 包和 DLL 文件存在，但 Windows 导入仍失败，因此改用 WSL 中的独立 Python 环境运行验收。WSL 中 M4 累计测试通过，项目代码无需为了这个环境问题修改依赖。
 
-## 短训练
+## 公开 TinyStories 子集短训
 
-本次从仓库文档列出的公开 TinyStories 数据集（Hugging Face）下载了训练集和验证集的开头字节范围。训练前缀为 2,097,152 bytes，验证前缀为 1,048,576 bytes；分别保留最后一个完整 `<|endoftext|>` 边界之前的数据，得到 2,528 个以文档结束标记结尾的训练片段和 1,293 个验证片段。验证文本开头是一段疑似不完整的故事，本次按源文件保留。前缀 SHA256 分别为 `419109ded912b404dd33edf2984b0f00753f33f6f39f5dbe0c22b354962b003a` 和 `3b68bec657af4c8b7c5ee5e994c4142c65d9ca08970dc17957ab32742906f108`；截断后文本 SHA256 为 `e6b53e06a5af3ec0234190230ce6d6a50cbbf55d94bfc19a3938c1d9b036a0e6` 和 `f44454fd625aaa76d5c7ba2122801a29e6e9c57e3572189eae9286b82eba82ff`。下载文件和记录位于 `var/m4_tinystories_online_short/source/`。数据仍是公开原始 TinyStories 子集，不是课程平台预处理好的 tokenizer/NPY 数据；仓库没有公开该平台 bundle 的下载地址。
+使用 Stanford 原作业链接的公开 TinyStories V2 GPT4 文本，从训练和验证文件分别取约 2 MiB 和 1 MiB 的前缀，截到文档结束标记。只用训练文本拟合 640 词的增量 BPE，分别得到 776,945 个训练 tokens 和 387,256 个验证 tokens。数据来自公开语料，词表为本实验自训。[数据来源](https://huggingface.co/datasets/roneneldan/TinyStories/tree/main)
 
-只用训练子集训练了 640 大小的增量 BPE tokenizer，再将训练和验证文本分别编码为 776,945 和 387,256 tokens。M4 短训练在 CPU 上运行 50 步，模型为 2 层、`d_model=64`、上下文长度 64、4 个 attention heads、batch size 4、梯度累积 1、随机种子 42、FP32。每次更新处理 256 tokens，总计处理 12,800 training tokens。验证固定评估前 2,048 tokens。验证 loss 从第 0 步的 `6.5376` 降到第 50 步的 `5.8957`，耗时 `41.42` 秒，速度约 `309.06` tokens/秒，峰值 CUDA 显存不适用。tokenizer、数据 manifest、运行配置、曲线、checkpoint 和指标位于 `var/m4_tinystories_online_data/` 与 `var/m4_tinystories_online_short/`；提交清单中的曲线副本是 `var/m4_submission/curve.svg`。
+在 WSL 的 CPU 上从头训练 500 步，使用 4 线程、FP32 和训练种子 42。模型为 2 层、宽度 64、4 头、上下文长度 64，batch size 为 4，梯度累积为 1。每步处理 256 tokens，每 50 步评估同一组 2,048 个验证 tokens。
 
-## 生成
+| 步数 | 已训练 tokens | 验证损失 |
+|---:|---:|---:|
+| 0 | 0 | 6.5376 |
+| 100 | 25,600 | 5.0296 |
+| 250 | 64,000 | 4.2464 |
+| 500 | 128,000 | 3.9552 |
 
-- Prompt：`Once upon a time`
-- 随机种子：42
-- temperature：0.8
-- top-p：0.9
-- 最大新 token 数：64
-- 实际生成：`they was so g them tre lot L had4 plain ux�very the he He he named Itful…`。完整记录见 `var/m4_tinystories_online_short/sample.json`。模型未在 64 tokens 内生成 EOS，输出较粗糙并包含 byte-level 解码产生的替换字符。
+最终困惑度为 52.21，训练入口记录耗时约 6.00 秒，平均吞吐约 21,351 tokens/秒。
 
-生成时只取最后一个位置的 logits，因为该位置负责预测下一个 token。temperature 调整概率分布的尖锐程度，top-p 保留按概率排序后达到阈值的最短前缀。输入超过上下文长度时只保留最近窗口，遇到 EOS 后停止。本次生成未触发 EOS，达到 64 token 上限后结束。
+![M4 短训曲线](../m4_stanford_pilot/curve.svg)
+
+以 `Once upon a time` 为 prompt，temperature 1.0、top-p 0.9，生成上限 64 tokens。续写开头为 “, there had her rom to learnnet. She had a cobugbowed heon together.”，已出现短语结构，仍有拼写和语句断裂。[训练配置](../m4_stanford_pilot/run/config.json) · [逐步指标](../m4_stanford_pilot/run/metrics.jsonl) · [运行摘要](../m4_stanford_pilot/run/summary.json) · [完整生成](../m4_stanford_pilot/sample.json)
 
 ## 流程理解
 

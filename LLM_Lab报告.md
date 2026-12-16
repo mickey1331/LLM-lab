@@ -82,16 +82,22 @@ warmup 从较小步长开始，训练初期逐渐加大学习率，随后按余�
 
 #### 公开 TinyStories 子集短训
 
-从训练、验证文件分别取约 2 MiB、1 MiB 的前缀并截到文档结束标记，只用训练前缀学习 640 词表。编码后训练集为 776,945 tokens，验证集为 387,256 tokens。使用 CPU、FP32、种子 42。模型为 2 层、宽度 64、4 头、上下文长度 64，batch size 4，梯度累积 1。固定评估前 2,048 个验证 tokens。
+使用 Stanford 原作业链接的公开 TinyStories V2 GPT4 文本，从训练和验证文件分别取约 2 MiB 和 1 MiB 的前缀，截到文档结束标记。只用训练文本拟合 640 词的增量 BPE，分别得到 776,945 个训练 tokens 和 387,256 个验证 tokens。数据来自公开语料，词表为本实验自训。[数据来源](https://huggingface.co/datasets/roneneldan/TinyStories/tree/main)
 
-| 步数 | 已训练 tokens | 验证损失 | 困惑度 | 本次用时 | 平均吞吐 |
-|---:|---:|---:|---:|---:|---:|
-| 0 | 0 | 6.5376 | — | — | — |
-| 50 | 12,800 | 5.8957 | 363.48 | 41.42 秒 | 309.06 tokens/秒 |
+在 WSL 的 CPU 上从头训练 500 步，使用 4 线程、FP32 和训练种子 42。模型为 2 层、宽度 64、4 头、上下文长度 64，batch size 为 4，梯度累积为 1。每步处理 256 tokens，每 50 步评估同一组 2,048 个验证 tokens。
 
-![M4 短训曲线](var/m4_submission/curve.svg)
+| 步数 | 已训练 tokens | 验证损失 |
+|---:|---:|---:|
+| 0 | 0 | 6.5376 |
+| 100 | 25,600 | 5.0296 |
+| 250 | 64,000 | 4.2464 |
+| 500 | 128,000 | 3.9552 |
 
-用 `Once upon a time` 作为 prompt，temperature 0.8、top-p 0.9、种子 42，续写开头为 “they was so g them tre lot L had4 plain ux�very the he He he named Itful”。该次生成在 64 个新 token 处停止，未抽到 EOS。输出出现高频字词、断裂片段和 UTF-8 替换字符，高验证损失也反映训练规模有限。本实验使用公开子集和自训词表，课程平台配套数据上的短训尚无结果。[训练配置](var/m4_tinystories_online_short/run/config.json) · [逐步指标](var/m4_tinystories_online_short/run/metrics.jsonl) · [完整生成](var/m4_tinystories_online_short/sample.json)
+最终困惑度为 52.21，训练入口记录耗时约 6.00 秒，平均吞吐约 21,351 tokens/秒。
+
+![M4 短训曲线](var/m4_stanford_pilot/curve.svg)
+
+以 `Once upon a time` 为 prompt，temperature 1.0、top-p 0.9，生成上限 64 tokens。续写开头为 “, there had her rom to learnnet. She had a cobugbowed heon together.”，已出现短语结构，仍有拼写和语句断裂。[训练配置](var/m4_stanford_pilot/run/config.json) · [逐步指标](var/m4_stanford_pilot/run/metrics.jsonl) · [运行摘要](var/m4_stanford_pilot/run/summary.json) · [完整生成](var/m4_stanford_pilot/sample.json)
 
 ### M5 · RoPE / NoPE 受控比较
 
