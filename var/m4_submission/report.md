@@ -2,7 +2,7 @@
 
 ## 实现与版本
 
-- 姓名/学号：待填写。
+- 姓名/学号：吴美琪 / 525033910001
 - 代码提交：`44b2d49`。
 - 主要修改：在 `training_lab_code/data.py` 实现 S1，在 `training_lab_code/student.py` 实现 S2，在 `generation_lab_code/sampling.py` 实现 G1–G3。S3、checkpoint 和训练主循环沿用框架实现。
 - 本次复核：2026-12-10，在 WSL Ubuntu、Python 3.13 环境按当前 HEAD `44b2d49` 重跑，M1–M4 累计 86 项通过，M4 提交产物检查也通过。记录见 `var/m4_submission/test-results.txt` 和 `var/m4_submission/local-evidence-check.txt`。

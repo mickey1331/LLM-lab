@@ -56,6 +56,20 @@ M4/M5 的上述命令只验证代码；正式提交还需加 `--submission` 检�
 
 `python -m lab_tools.submit` 会先验收再打包。不要直接运行全仓库 pytest 作为阶段验收，原测试还包含课程未要求的速度门槛与平台相关测试。
 
+## 代码改动清单
+
+从教学骨架 `c23e205` 到最终代码快照 `edd34b1`，以下 Python 文件补充了实验实现。
+
+| 阶段 | 修改的文件 | 实现内容 |
+|---|---|---|
+| M1 | [naive.py](tokenizer_lab_code/naive.py)、[tokenizer.py](tokenizer_lab_code/tokenizer.py)、[incremental.py](tokenizer_lab_code/incremental.py) | 朴素 BPE 的计数、选择与合并，token 编码和解码，以及增量 BPE 的计数和索引更新 |
+| M2 | [layers.py](transformer_lab_code/layers.py)、[attention.py](transformer_lab_code/attention.py)、[model.py](transformer_lab_code/model.py) | 基础层、稳定 softmax、缩放点积注意力、RoPE、因果 mask 和 Transformer 前向 |
+| M3 | [losses.py](training_lab_code/losses.py)、[optimizer.py](training_lab_code/optimizer.py) | 稳定交叉熵、AdamW、warmup 与余弦日程、全局梯度裁剪 |
+| M4 | [data.py](training_lab_code/data.py)、[student.py](training_lab_code/student.py)、[sampling.py](generation_lab_code/sampling.py) | 错位窗口采样、训练一步与梯度累积、最后位置 logits 与 temperature/top-p 采样 |
+| M5 | 复用上述模型、训练和采样 | 通过 `model.use_rope` 进行 RoPE / NoPE 对照，实际配置随实验记录保存 |
+
+该代码快照的实验实现均补在已有 Python 文件中。M4 新增的配置和产物在 [短训运行目录](var/m4_tinystories_online_short/) 与 [M4 清单目录](var/m4_submission/)。根目录新增 [LLM_Lab报告](LLM_Lab报告.md)，汇总答题、代码位置与实验验证。
+
 ## 来源
 
 基于 Stanford CS336 的 [assignment1-basics](https://github.com/stanford-cs336/assignment1-basics)。原始许可证保留于 [LICENSE](LICENSE)。课程版增加中文引导、填空框架和分阶段验收，保留核心算法的学习任务。

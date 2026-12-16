@@ -1,0 +1,16 @@
+{
+  "milestone": 5,
+  "report": "report.md",
+  "curve": "curve.svg",
+  "comparison": "tokens",
+  "hypothesis": "在短上下文中启用 RoPE 预计会降低验证交叉熵，其他训练条件固定。",
+  "runs": [
+    {"role": "baseline", "path": "../local_experiments/m5_baseline"},
+    {"role": "candidate", "path": "../local_experiments/m5_candidate"}
+  ],
+  "samples": [
+    "../local_experiments/m5_baseline/sample.json",
+    "../local_experiments/m5_candidate/sample.json"
+  ],
+  "comparison_explanation": "两组使用同源数据和同一词表，各处理 64000 个训练 token，验证窗口和随机种子一致。"
+}

@@ -1,0 +1,12 @@
+
+tokenizer_lab_tests/test_incremental.py::test_b1_index_uses_presence_not_multiplicity PASSED
+tokenizer_lab_tests/test_incremental.py::test_b2_delta_preserves_other_words PASSED
+tokenizer_lab_tests/test_incremental.py::test_b3_index_retains_surviving_pairs_and_other_ids PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_matches_a_every_round[0] PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_matches_a_every_round[1] PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_matches_a_every_round[2] PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_matches_a_every_round[3] PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_matches_a_every_round[4] PASSED
+tokenizer_lab_tests/test_incremental.py::test_b_empty_corpus PASSED
+
+============================== 9 passed in 0.20s ===============================
